@@ -1,0 +1,5 @@
+# Schema Decision — Region Reporting
+
+I recommend using a normalized `regions` table with columns such as `region_id`, `region_code`, `display_name`, and `parent_region_id`, then storing a `region_id` foreign key in the `listeners` table. Adding a region code directly to every row in `plays` would duplicate data across millions of records, increasing storage, index size, and write overhead. Since the application generates far more play records than listener records, storing a listener's current region once is more efficient and keeps region names consistent. Reports grouped by region would require an additional join, but that is a reasonable trade-off compared with maintaining region information on every play. Report A showed how expensive scanning a large `plays` table can be, so I would avoid adding unnecessary data or indexes to that table unless query-plan evidence shows they are needed.
+
+**Assumption:** Reporting concerns a listener's current region. Historical region reporting would require a time-aware history or snapshot design.
